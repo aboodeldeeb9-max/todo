@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Roam — Travel Smarter</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#050d1a;--navy2:#0a1628;--navy3:#0f1f38;
+  --teal:#00c4a8;--teal2:#00a890;--gold:#e8b830;--gold2:#d0a020;
+  --glass:rgba(255,255,255,0.06);--glass2:rgba(255,255,255,0.1);
+  --dborder:rgba(255,255,255,0.08);--dtext:#e8edf5;--dmuted:#7a8fa6;
+  --lbg:#f7f9fc;--lcard:#ffffff;--ltext:#0f1f38;--lmuted:#6b7a8d;
+  --lborder:#e8edf5;--lborder2:#d0d8e4;
+}
+html{scroll-behavior:smooth}
+body{background:var(--lbg);color:var(--ltext);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+body.ar{font-family:'Tajawal',sans-serif;direction:rtl}
+
+/* NAV — adapts per screen */
+nav{position:fixed;top:0;width:100%;z-index:100;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;transition:all .3s}
+nav.light{background:rgba(247,249,252,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--lborder)}
+nav.dark{background:rgba(5,13,26,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--dborder)}
+.logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;background:linear-gradient(135deg,var(--teal),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+nav.light .nav-btn{color:var(--lmuted)}
+nav.light .nav-btn:hover,nav.light .nav-btn.active{color:var(--teal);background:rgba(0,196,168,0.08)}
+nav.dark .nav-btn{color:var(--dmuted)}
+nav.dark .nav-btn:hover,nav.dark .nav-btn.active{color:var(--teal);background:rgba(0,196,168,0.08)}
+.nav-btn{background:none;border:none;font-size:.82rem;cursor:pointer;padding:6px 11px;border-radius:8px;transition:all .2s;font-family:inherit}
+.lang-btn{background:transparent;border:1px solid var(--lborder2);color:var(--lmuted);font-size:.78rem;cursor:pointer;padding:5px 13px;border-radius:20px;transition:all .2s;font-family:inherit}
+nav.dark .lang-btn{border-color:var(--dborder);color:var(--dmuted)}
+.lang-btn:hover{border-color:var(--teal);color:var(--teal)}
+#nav-pts{font-size:.75rem;color:var(--gold);background:rgba(232,184,48,0.08);border:1px solid rgba(232,184,48,0.15);border-radius:20px;padding:4px 11px}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;padding-top:66px}
+.screen.active{display:block}
+.screen.light-screen{background:var(--lbg)}
+.screen.dark-screen{background:var(--navy)}
+
+/* ===== LANDING (LIGHT) ===== */
+#landing{background:#fff}
+
+/* HERO */
+.hero{min-height:calc(100vh - 66px);display:flex;align-items:center;justify-content:center;padding:48px 24px;gap:64px;flex-wrap:wrap;background:linear-gradient(160deg,#ffffff 0%,#f0faf8 50%,#fdfaf0 100%)}
+.hero-text{max-width:540px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,196,168,0.08);border:1px solid rgba(0,196,168,0.2);border-radius:20px;padding:6px 16px;font-size:.78rem;color:var(--teal);margin-bottom:24px;font-weight:500}
+.hero-badge span{width:6px;height:6px;background:var(--teal);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.15;margin-bottom:20px;color:var(--navy)}
+h1 .grad{background:linear-gradient(135deg,var(--teal),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:var(--lmuted);font-size:1rem;line-height:1.75;margin-bottom:32px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;font-weight:600;border:none;padding:14px 28px;border-radius:12px;cursor:pointer;font-size:.92rem;transition:all .3s;font-family:inherit;box-shadow:0 4px 16px rgba(0,196,168,0.25)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,196,168,0.35)}
+.btn-ghost{background:#fff;border:1.5px solid var(--lborder2);color:var(--ltext);padding:14px 28px;border-radius:12px;cursor:pointer;font-size:.92rem;transition:all .3s;font-family:inherit}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+/* PHONE MOCKUP */
+.phone-wrap{position:relative;flex-shrink:0}
+.phone{width:230px;height:460px;background:linear-gradient(145deg,#0f1f38,#0a1628);border-radius:36px;border:6px solid #1a2f4a;box-shadow:0 40px 80px rgba(15,31,56,0.25),0 8px 32px rgba(0,196,168,0.1);padding:20px 14px;position:relative;overflow:hidden;transition:transform .1s}
+.phone::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:70px;height:4px;background:rgba(255,255,255,0.12);border-radius:0 0 4px 4px}
+.phone-balance{text-align:center;margin-bottom:14px}
+.phone-balance .lbl{font-size:.6rem;color:rgba(255,255,255,0.4);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}
+.phone-balance .amt{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;background:linear-gradient(135deg,var(--teal),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.phone-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:10px;margin-bottom:8px}
+.phone-card .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:.68rem}
+.phone-card .curr{color:rgba(255,255,255,0.4)}
+.phone-card .val{color:var(--teal);font-weight:600}
+.float-badge{position:absolute;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;font-size:.62rem;font-weight:700;padding:7px 13px;border-radius:20px;box-shadow:0 6px 20px rgba(0,196,168,0.35);animation:bobble 3s ease-in-out infinite;white-space:nowrap}
+.float-badge.top{top:-14px;right:-24px}
+.float-badge.bot{bottom:44px;left:-28px;animation-delay:1.5s;background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 6px 20px rgba(232,184,48,0.35)}
+@keyframes bobble{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* MARQUEE */
+.marquee-wrap{overflow:hidden;padding:18px 0;background:#f7f9fc;border-top:1px solid var(--lborder);border-bottom:1px solid var(--lborder)}
+.marquee{display:flex;gap:40px;animation:scroll 22s linear infinite;width:max-content}
+.marquee span{color:var(--lmuted);font-size:.82rem;white-space:nowrap}
+.marquee span b{color:var(--teal)}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* FEATURES SECTION */
+.features-section{padding:80px 24px;max-width:1100px;margin:0 auto}
+.section-title{text-align:center;font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3vw,2.3rem);margin-bottom:10px;color:var(--navy)}
+.section-sub{text-align:center;color:var(--lmuted);margin-bottom:48px;font-size:.92rem}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.feat-card{background:#fff;border:1.5px solid var(--lborder);border-radius:20px;padding:28px;transition:all .3s;position:relative;overflow:hidden}
+.feat-card:hover{border-color:rgba(0,196,168,0.3);transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,196,168,0.08)}
+.feat-icon{font-size:2rem;margin-bottom:16px}
+.feat-card h3{font-size:.95rem;margin-bottom:8px;font-weight:600;color:var(--navy)}
+.feat-card p{color:var(--lmuted);font-size:.85rem;line-height:1.65}
+
+/* STEPS */
+.steps-section{padding:80px 24px;max-width:900px;margin:0 auto}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:24px;margin-top:48px}
+.step{text-align:center}
+.step-num{width:48px;height:48px;background:linear-gradient(135deg,var(--teal),var(--teal2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:#fff;margin:0 auto 16px;box-shadow:0 4px 16px rgba(0,196,168,0.25)}
+.step h3{font-size:.92rem;margin-bottom:8px;color:var(--navy);font-weight:600}
+.step p{color:var(--lmuted);font-size:.82rem;line-height:1.65}
+
+/* SOCIAL PROOF */
+.proof-section{background:linear-gradient(135deg,var(--navy),#0f1f38);padding:80px 24px;text-align:center}
+.proof-section .section-title{color:#fff}
+.proof-section .section-sub{color:var(--dmuted)}
+.stats-row-land{display:flex;justify-content:center;gap:48px;flex-wrap:wrap;margin-top:48px}
+.stat-land{text-align:center}
+.stat-land .num{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;background:linear-gradient(135deg,var(--teal),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-land .lbl{color:var(--dmuted);font-size:.82rem;margin-top:4px}
+
+/* CTA SECTION */
+.cta-section{background:#fff;padding:80px 24px;text-align:center}
+.cta-section h2{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3vw,2.2rem);color:var(--navy);margin-bottom:12px}
+.cta-section p{color:var(--lmuted);margin-bottom:32px;font-size:.92rem}
+
+/* ===== DASHBOARD (DARK) ===== */
+#dashboard{background:var(--navy)}
+.dash-wrap{max-width:880px;margin:0 auto;padding:32px 20px}
+.dash-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.dash-greeting h2{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--dtext)}
+.dash-greeting p{color:var(--dmuted);font-size:.82rem;margin-top:3px}
+.notif-btn{background:var(--glass);border:1px solid var(--dborder);color:var(--dtext);width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;position:relative}
+.notif-dot{position:absolute;top:8px;right:8px;width:7px;height:7px;background:var(--teal);border-radius:50%}
+.balance-card{background:linear-gradient(135deg,#0d2040,#0a2535);border:1px solid rgba(0,196,168,0.12);border-radius:24px;padding:28px;margin-bottom:20px;position:relative;overflow:hidden}
+.balance-card::after{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(0,196,168,0.08),transparent 70%);border-radius:50%}
+.bal-label{font-size:.75rem;color:var(--dmuted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.bal-amount{font-family:'Playfair Display',serif;font-size:2.6rem;font-weight:700;color:var(--dtext);margin-bottom:4px}
+.bal-saved{font-size:.78rem;color:var(--teal);margin-bottom:22px}
+.bal-actions{display:flex;gap:10px;flex-wrap:wrap}
+.bal-btn{flex:1;min-width:80px;background:rgba(255,255,255,0.06);border:1px solid var(--dborder);color:var(--dtext);padding:10px;border-radius:12px;cursor:pointer;font-size:.78rem;font-family:inherit;transition:all .2s}
+.bal-btn:hover{border-color:var(--teal);color:var(--teal)}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.stat-item{text-align:center}
+.stat-val{font-size:1.05rem;font-weight:600;color:var(--teal)}
+.stat-lbl{font-size:.68rem;color:var(--dmuted);margin-top:2px}
+.wallets-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px}
+.wallet-card{background:var(--glass);border:1px solid var(--dborder);border-radius:16px;padding:16px;transition:all .3s;cursor:pointer}
+.wallet-card:hover{border-color:rgba(0,196,168,0.2);background:var(--glass2)}
+.wallet-flag{font-size:1.3rem;margin-bottom:8px}
+.wallet-curr{font-size:.72rem;color:var(--dmuted);margin-bottom:4px}
+.wallet-amt{font-size:1.05rem;font-weight:600;color:var(--dtext);margin-bottom:4px}
+.wallet-rate{font-size:.68rem;color:var(--teal)}
+.wallet-chg{font-size:.62rem;padding:2px 7px;border-radius:8px;display:inline-block;margin-top:4px}
+.wallet-chg.up{background:rgba(0,196,168,0.1);color:var(--teal)}
+.wallet-chg.dn{background:rgba(239,68,68,0.1);color:#ef4444}
+.section-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.section-hdr h3{font-size:.95rem;font-weight:600;color:var(--dtext)}
+.see-all{background:none;border:none;color:var(--teal);font-size:.78rem;cursor:pointer;font-family:inherit}
+.tx-list{display:flex;flex-direction:column;gap:8px}
+.tx-item{background:var(--glass);border:1px solid var(--dborder);border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:12px}
+.tx-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.tx-info{flex:1;min-width:0}
+.tx-merchant{font-size:.85rem;font-weight:500;color:var(--dtext);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-loc{font-size:.7rem;color:var(--dmuted);margin-top:2px}
+.tx-right{text-align:right;flex-shrink:0}
+.tx-amt{font-size:.88rem;font-weight:600}
+.tx-pts{font-size:.68rem;color:var(--teal);margin-top:2px}
+
+/* ===== FX CONVERTER (DARK) ===== */
+#converter{background:var(--navy)}
+.conv-wrap{max-width:520px;margin:0 auto;padding:32px 20px}
+.conv-wrap h2{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:6px;color:var(--dtext)}
+.conv-wrap .sub{color:var(--dmuted);font-size:.85rem;margin-bottom:28px}
+.conv-card{background:rgba(255,255,255,0.04);border:1px solid var(--dborder);border-radius:20px;padding:24px;margin-bottom:14px}
+.conv-label{font-size:.75rem;color:var(--dmuted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.conv-input-row{display:flex;gap:10px;align-items:center}
+.conv-input{flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--dborder);border-radius:12px;padding:13px 15px;color:var(--dtext);font-size:1.35rem;font-family:inherit;outline:none;transition:all .2s;width:100%}
+.conv-input:focus{border-color:var(--teal)}
+.curr-select{background:rgba(255,255,255,0.08);border:1px solid var(--dborder);border-radius:12px;padding:11px 13px;color:var(--dtext);font-size:.88rem;cursor:pointer;outline:none;font-family:inherit;min-width:95px}
+.curr-select option{background:#0a1628}
+.swap-btn{background:linear-gradient(135deg,var(--teal),var(--teal2));border:none;color:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.2rem;margin:0 auto 14px;transition:all .3s;box-shadow:0 4px 14px rgba(0,196,168,0.25)}
+.swap-btn:hover{transform:rotate(180deg)}
+.conv-info{background:rgba(0,196,168,0.04);border:1px solid rgba(0,196,168,0.1);border-radius:14px;padding:15px;margin-bottom:18px}
+.conv-info-row{display:flex;justify-content:space-between;font-size:.8rem;padding:4px 0}
+.conv-info-row span:first-child{color:var(--dmuted)}
+.conv-info-row span:last-child{color:var(--dtext);font-weight:500}
+.conv-info-row .highlight{color:var(--teal)}
+.conv-btn{width:100%;background:linear-gradient(135deg,var(--teal),var(--teal2));border:none;color:#fff;font-weight:700;font-size:.95rem;padding:15px;border-radius:13px;cursor:pointer;font-family:inherit;transition:all .3s;box-shadow:0 4px 16px rgba(0,196,168,0.2)}
+.conv-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,196,168,0.3)}
+
+/* SUCCESS */
+.success-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(5,13,26,0.96);z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}
+.success-overlay.show{display:flex}
+.success-icon{font-size:4rem;margin-bottom:20px;animation:pop .5s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.success-overlay h2{font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:8px;color:#fff}
+.success-overlay p{color:var(--dmuted);margin-bottom:6px}
+.pts-earned{font-size:1.2rem;color:var(--teal);font-weight:700;margin:12px 0}
+.success-close{background:var(--glass2);border:1px solid var(--dborder);color:#fff;padding:12px 32px;border-radius:12px;cursor:pointer;font-size:.9rem;font-family:inherit;margin-top:18px}
+
+/* ===== REWARDS (DARK) ===== */
+#rewards{background:var(--navy)}
+.rew-wrap{max-width:840px;margin:0 auto;padding:32px 20px}
+.points-hero{background:linear-gradient(135deg,#0d2040,#0a2535);border:1px solid rgba(232,184,48,0.12);border-radius:24px;padding:28px;margin-bottom:22px;text-align:center;position:relative;overflow:hidden}
+.points-hero::before{content:'';position:absolute;top:-50px;left:50%;transform:translateX(-50%);width:180px;height:180px;background:radial-gradient(circle,rgba(232,184,48,0.08),transparent 70%)}
+.pts-big{font-family:'Playfair Display',serif;font-size:3rem;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pts-label{color:var(--dmuted);font-size:.82rem;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.tier-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(232,184,48,0.1);border:1px solid rgba(232,184,48,0.2);border-radius:20px;padding:7px 18px;margin-bottom:16px;font-size:.82rem;color:var(--gold)}
+.progress-bar-wrap{background:rgba(255,255,255,0.06);border-radius:8px;height:7px;margin-bottom:8px}
+.progress-bar{height:7px;border-radius:8px;background:linear-gradient(90deg,var(--gold),var(--teal))}
+.progress-lbl{display:flex;justify-content:space-between;font-size:.7rem;color:var(--dmuted)}
+.mult-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:24px}
+.mult-card{background:var(--glass);border:1px solid var(--dborder);border-radius:14px;padding:16px;text-align:center;transition:all .3s}
+.mult-card:hover{border-color:rgba(0,196,168,0.2);transform:translateY(-3px)}
+.mult-icon{font-size:1.6rem;margin-bottom:8px}
+.mult-x{font-size:1.3rem;font-weight:700;color:var(--teal);margin-bottom:4px}
+.mult-lbl{font-size:.72rem;color:var(--dmuted)}
+.redeem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.redeem-card{background:var(--glass);border:1px solid var(--dborder);border-radius:18px;padding:20px;transition:all .3s}
+.redeem-card:hover{border-color:rgba(0,196,168,0.18);transform:translateY(-3px)}
+.redeem-icon{font-size:1.8rem;margin-bottom:11px}
+.redeem-card h4{font-size:.88rem;margin-bottom:6px;color:var(--dtext)}
+.redeem-card p{color:var(--dmuted);font-size:.76rem;margin-bottom:12px;line-height:1.55}
+.redeem-pts{font-size:.76rem;color:var(--gold);margin-bottom:11px}
+.redeem-btn{width:100%;background:rgba(0,196,168,0.07);border:1px solid rgba(0,196,168,0.18);color:var(--teal);padding:8px;border-radius:9px;cursor:pointer;font-size:.78rem;font-family:inherit;transition:all .2s}
+.redeem-btn:hover{background:rgba(0,196,168,0.13)}
+
+/* ===== CARD (DARK) ===== */
+#cardscreen{background:var(--navy)}
+.card-wrap{max-width:680px;margin:0 auto;padding:32px 20px}
+.card-wrap>h2{font-family:'Playfair Display',serif;margin-bottom:24px;color:var(--dtext)}
+.card-3d-wrap{perspective:1000px;margin-bottom:28px}
+.card-3d{width:100%;max-width:360px;height:210px;margin:0 auto;background:linear-gradient(135deg,#0d2040 0%,#1a3a5c 45%,#0d2040 100%);border-radius:20px;border:1px solid rgba(0,196,168,0.18);box-shadow:0 20px 60px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.08);padding:22px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:transform .4s ease;transform-style:preserve-3d;position:relative;overflow:hidden}
+.card-3d::after{content:'';position:absolute;top:-40%;left:-40%;width:180%;height:180%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,0.025),transparent 55%);pointer-events:none}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start}
+.card-logo-text{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;background:linear-gradient(135deg,var(--teal),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card-chip{width:34px;height:26px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:4px}
+.card-number{font-size:.95rem;letter-spacing:3px;font-family:monospace;color:rgba(255,255,255,0.75)}
+.card-bottom{display:flex;justify-content:space-between;align-items:flex-end}
+.card-name{font-size:.75rem;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:1px}
+.card-expiry{font-size:.7rem;color:var(--dmuted)}
+.mc-wrap{display:flex}
+.mc-c{width:26px;height:26px;border-radius:50%}
+.mc-l{background:rgba(235,75,37,.7)}
+.mc-r{background:rgba(255,167,0,.7);margin-left:-10px}
+.tier-btns{display:flex;gap:10px;margin-bottom:22px;justify-content:center}
+.tier-btn{flex:1;max-width:110px;background:var(--glass);border:1px solid var(--dborder);color:var(--dmuted);padding:9px;border-radius:11px;cursor:pointer;font-size:.8rem;font-family:inherit;transition:all .2s}
+.tier-btn.active{border-color:var(--teal);color:var(--teal);background:rgba(0,196,168,0.07)}
+.spend-section{margin-bottom:22px}
+.spend-item{margin-bottom:14px}
+.spend-row{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px;color:var(--dtext)}
+.spend-bar{background:rgba(255,255,255,0.06);border-radius:6px;height:5px}
+.spend-fill{height:5px;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.toggles-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:22px}
+.toggle-item{background:var(--glass);border:1px solid var(--dborder);border-radius:13px;padding:13px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .2s}
+.toggle-item:hover{border-color:rgba(0,196,168,0.15)}
+.toggle-label{font-size:.78rem;color:var(--dtext)}
+.toggle-sub{font-size:.68rem;color:var(--dmuted);margin-top:2px}
+.toggle{width:38px;height:21px;background:rgba(255,255,255,0.1);border-radius:11px;position:relative;transition:all .3s;flex-shrink:0}
+.toggle.on{background:var(--teal)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:15px;height:15px;background:white;border-radius:50%;transition:all .3s}
+.toggle.on::after{left:20px}
+.freeze-btn{width:100%;background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.18);color:#ef4444;padding:13px;border-radius:13px;cursor:pointer;font-size:.88rem;font-family:inherit;transition:all .2s}
+.freeze-btn:hover{background:rgba(239,68,68,0.13)}
+
+@media(max-width:600px){
+  .hero{gap:32px;padding:32px 16px}
+  .phone{width:190px;height:380px}
+  .wallets-grid{grid-template-columns:repeat(2,1fr)}
+  .toggles-grid{grid-template-columns:1fr}
+  .card-3d{height:175px;padding:16px}
+  .nav-links{gap:3px}
+  .nav-btn{font-size:.72rem;padding:5px 7px}
+  .stats-row-land{gap:28px}
+}
+</style>
+</head>
+<body>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon">✅</div>
+  <h2 id="successTitle">Conversion Complete!</h2>
+  <p id="successDesc"></p>
+  <div class="pts-earned" id="successPts"></div>
+  <p style="color:var(--dmuted);font-size:.78rem" id="successSub">Added to your Gold Traveler balance</p>
+  <button class="success-close" onclick="closeSuccess()" id="successClose">Done</button>
+</div>
+
+<!-- NAV -->
+<nav class="light" id="mainNav">
+  <div class="logo">Roam</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showScreen('landing')" id="nb-landing" data-en="Home" data-ar="الرئيسية">Home</button>
+    <button class="nav-btn" onclick="showScreen('dashboard')" id="nb-dashboard" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</button>
+    <button class="nav-btn" onclick="showScreen('converter')" id="nb-converter" data-en="Convert" data-ar="تحويل">Convert</button>
+    <button class="nav-btn" onclick="showScreen('rewards')" id="nb-rewards" data-en="Rewards" data-ar="المكافآت">Rewards</button>
+    <button class="nav-btn" onclick="showScreen('cardscreen')" id="nb-cardscreen" data-en="My Card" data-ar="بطاقتي">My Card</button>
+    <span id="nav-pts">12,847 pts</span>
+    <button class="lang-btn" onclick="toggleLang()" id="langBtn">عربي</button>
+  </div>
+</nav>
+
+<!-- ===== LANDING (LIGHT) ===== -->
+<div class="screen active light-screen" id="landing">
+  <div class="hero">
+    <div class="hero-text">
+      <div class="hero-badge"><span></span><span data-en="Built for GCC Travelers" data-ar="مصمم لمسافري الخليج">Built for GCC Travelers</span></div>
+      <h1 data-en="Travel Smart.<br><span class='grad'>Zero Fees.</span><br>Earn Every Trip." data-ar="سافر بذكاء.<br><span class='grad'>بدون رسوم.</span><br>اكسب في كل رحلة.">Travel Smart.<br><span class="grad">Zero Fees.</span><br>Earn Every Trip.</h1>
+      <p class="hero-sub" data-en="The multi-currency wallet built for Bahraini travelers. Real interbank rates, 0% markup, and Roam Points on every swipe at Riyadh Season, MDLBEAST, and beyond." data-ar="المحفظة متعددة العملات المصممة للمسافرين البحرينيين. أسعار صرف حقيقية، بدون رسوم، ونقاط Roam في كل معاملة.">The multi-currency wallet built for Bahraini travelers. Real interbank rates, 0% markup, and Roam Points on every swipe at Riyadh Season, MDLBEAST, and beyond.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showScreen('converter')" data-en="Start Converting Free" data-ar="ابدأ التحويل مجاناً">Start Converting Free</button>
+        <button class="btn-ghost" onclick="showScreen('dashboard')" data-en="View Dashboard" data-ar="لوحة التحكم">View Dashboard</button>
+      </div>
+    </div>
+    <div class="phone-wrap">
+      <div class="float-badge top">+847 Points 🏆</div>
+      <div class="phone" id="phoneMock">
+        <div class="phone-balance">
+          <div class="lbl" data-en="Total Balance" data-ar="إجمالي الرصيد">Total Balance</div>
+          <div class="amt">BD 1,284</div>
+        </div>
+        <div class="phone-card">
+          <div class="row"><span class="curr">🇸🇦 SAR</span><span class="val">13,597</span></div>
+          <div class="row"><span class="curr">🇹🇷 TRY</span><span class="val">2,847</span></div>
+          <div class="row"><span class="curr">🇬🇧 GBP</span><span class="val">305</span></div>
+          <div class="row"><span class="curr">🇪🇺 EUR</span><span class="val">358</span></div>
+        </div>
+        <div style="text-align:center;margin-top:10px">
+          <div style="font-size:.58rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px" data-en="Saved vs banks" data-ar="وفرت مقارنة بالبنوك">Saved vs banks</div>
+          <div style="font-size:.95rem;font-weight:700;color:var(--teal)">BD 47.20</div>
+        </div>
+      </div>
+      <div class="float-badge bot" data-en="BD 47 Saved 💰" data-ar="BD 47 وفرت 💰">BD 47 Saved 💰</div>
+    </div>
+  </div>
+
+  <div class="marquee-wrap">
+    <div class="marquee">
+      <span>🇸🇦 <b>Riyadh Season</b> — 5× Points</span><span>🌉 <b>King Fahd Causeway</b> — 3× Points</span><span>🎵 <b>MDLBEAST</b> — 5× Points</span><span>✈️ <b>Gulf Air</b> — Redeem Miles</span><span>🏨 <b>Rotana Hotels</b> — Free Nights</span><span>🇹🇷 <b>Istanbul</b> — 4× Points</span><span>🇬🇧 <b>London</b> — Real GBP Rates</span><span>🇪🇺 <b>Paris</b> — Zero Fees</span>
+      <span>🇸🇦 <b>Riyadh Season</b> — 5× Points</span><span>🌉 <b>King Fahd Causeway</b> — 3× Points</span><span>🎵 <b>MDLBEAST</b> — 5× Points</span><span>✈️ <b>Gulf Air</b> — Redeem Miles</span><span>🏨 <b>Rotana Hotels</b> — Free Nights</span><span>🇹🇷 <b>Istanbul</b> — 4× Points</span><span>🇬🇧 <b>London</b> — Real GBP Rates</span><span>🇪🇺 <b>Paris</b> — Zero Fees</span>
+    </div>
+  </div>
+
+  <div class="features-section">
+    <h2 class="section-title" data-en="Why Travelers Choose Roam" data-ar="لماذا يختار المسافرون Roam">Why Travelers Choose Roam</h2>
+    <p class="section-sub" data-en="Everything you need for smarter travel spending" data-ar="كل ما تحتاجه لإنفاق أذكى في السفر">Everything you need for smarter travel spending</p>
+    <div class="features-grid">
+      <div class="feat-card"><div class="feat-icon">💱</div><h3 data-en="Interbank FX Rates" data-ar="أسعار صرف حقيقية">Interbank FX Rates</h3><p data-en="Convert at the real market rate with 0% markup — up to 5× cheaper than local banks." data-ar="حول بالسعر الحقيقي بدون رسوم — أرخص بـ5 مرات من البنوك المحلية.">Convert at the real market rate with 0% markup — up to 5× cheaper than local banks.</p></div>
+      <div class="feat-card"><div class="feat-icon">🏆</div><h3 data-en="GCC Cultural Rewards" data-ar="مكافآت خليجية">GCC Cultural Rewards</h3><p data-en="Earn 3× on Causeway crossings, 5× at MDLBEAST and Riyadh Season. Redeem at Gulf Air and Rotana." data-ar="اكسب 3× على جسر الملك فهد، و5× في MDLBEAST وموسم الرياض.">Earn 3× on Causeway crossings, 5× at MDLBEAST and Riyadh Season. Redeem at Gulf Air and Rotana.</p></div>
+      <div class="feat-card"><div class="feat-icon">🌍</div><h3 data-en="4 Currencies Ready" data-ar="4 عملات جاهزة">4 Currencies Ready</h3><p data-en="SAR, TRY, GBP, EUR loaded before you land. No airport exchanges, no surprises." data-ar="ريال سعودي، ليرة تركية، جنيه، يورو — جاهزة قبل وصولك.">SAR, TRY, GBP, EUR loaded before you land. No airport exchanges, no surprises.</p></div>
+      <div class="feat-card"><div class="feat-icon">📱</div><h3 data-en="Arabic-First Design" data-ar="تصميم عربي أولاً">Arabic-First Design</h3><p data-en="Fully bilingual RTL interface designed for Gulf culture and travel habits." data-ar="واجهة ثنائية اللغة مصممة لثقافة وعادات السفر الخليجية.">Fully bilingual RTL interface designed for Gulf culture and travel habits.</p></div>
+      <div class="feat-card"><div class="feat-icon">💳</div><h3 data-en="Roam Mastercard" data-ar="بطاقة Roam ماستركارد">Roam Mastercard</h3><p data-en="Co-branded with CrediMax. Apple Pay & Google Pay ready. Accepted worldwide." data-ar="شراكة مع كريدي ماكس. يدعم Apple Pay وGoogle Pay. مقبول حول العالم.">Co-branded with CrediMax. Apple Pay & Google Pay ready. Accepted worldwide.</p></div>
+      <div class="feat-card"><div class="feat-icon">🏦</div><h3 data-en="CBB Sandbox Licensed" data-ar="مرخص من البنك المركزي">CBB Sandbox Licensed</h3><p data-en="Operating under Bahrain's regulatory sandbox. Safe, compliant, and fully legal from day one." data-ar="نعمل تحت بيئة الاختبار التنظيمية لمصرف البحرين المركزي.">Operating under Bahrain's regulatory sandbox. Safe, compliant, and fully legal from day one.</p></div>
+    </div>
+  </div>
+
+  <div class="proof-section">
+    <h2 class="section-title" data-en="The Opportunity" data-ar="الفرصة">The Opportunity</h2>
+    <p class="section-sub" data-en="The numbers behind why Roam exists" data-ar="الأرقام التي توضح سبب وجود Roam">The numbers behind why Roam exists</p>
+    <div class="stats-row-land">
+      <div class="stat-land"><div class="num">600K+</div><div class="lbl" data-en="Causeway crossings/week" data-ar="عبور أسبوعي للجسر">Causeway crossings/week</div></div>
+      <div class="stat-land"><div class="num">3.5%</div><div class="lbl" data-en="Hidden FX fees by banks" data-ar="رسوم خفية من البنوك">Hidden FX fees by banks</div></div>
+      <div class="stat-land"><div class="num">5×</div><div class="lbl" data-en="Cheaper than BFC / banks" data-ar="أرخص من BFC والبنوك">Cheaper than BFC / banks</div></div>
+      <div class="stat-land"><div class="num">$0</div><div class="lbl" data-en="GCC-specific travel rewards" data-ar="مكافآت سفر خليجية موجودة">GCC-specific travel rewards</div></div>
+    </div>
+  </div>
+
+  <div class="cta-section">
+    <h2 data-en="Ready to Travel Smarter?" data-ar="مستعد للسفر بذكاء؟">Ready to Travel Smarter?</h2>
+    <p data-en="Join the waitlist — launching in Bahrain soon." data-ar="انضم إلى قائمة الانتظار — الإطلاق في البحرين قريباً.">Join the waitlist — launching in Bahrain soon.</p>
+    <button class="btn-primary" onclick="showScreen('converter')" data-en="Try the FX Converter →" data-ar="جرب محول العملات →">Try the FX Converter →</button>
+  </div>
+
+  <div class="steps-section" style="background:#f7f9fc;max-width:100%;padding:80px 24px">
+    <div style="max-width:900px;margin:0 auto">
+      <h2 class="section-title" data-en="How It Works" data-ar="كيف يعمل">How It Works</h2>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><h3 data-en="Load BHD" data-ar="أضف دينار">Load BHD</h3><p data-en="Top up from your Bahraini bank in seconds." data-ar="أضف رصيداً من حسابك البحريني في ثوانٍ.">Top up from your Bahraini bank in seconds.</p></div>
+        <div class="step"><div class="step-num">2</div><h3 data-en="Convert Instantly" data-ar="حول فوراً">Convert Instantly</h3><p data-en="Pick your currency, get the real rate, zero fees." data-ar="اختر العملة، احصل على السعر الحقيقي، بدون رسوم.">Pick your currency, get the real rate, zero fees.</p></div>
+        <div class="step"><div class="step-num">3</div><h3 data-en="Pay & Earn" data-ar="ادفع واكسب">Pay & Earn</h3><p data-en="Tap your Mastercard abroad and earn points automatically." data-ar="استخدم بطاقتك في الخارج واكسب نقاطاً تلقائياً.">Tap your Mastercard abroad and earn points automatically.</p></div>
+        <div class="step"><div class="step-num">4</div><h3 data-en="Redeem" data-ar="استبدل">Redeem</h3><p data-en="Use points for Gulf Air, Rotana, and event tickets." data-ar="استخدم نقاطك لرحلات طيران الخليج وروتانا وتذاكر الفعاليات.">Use points for Gulf Air, Rotana, and event tickets.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD (DARK) ===== -->
+<div class="screen dark-screen" id="dashboard">
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div class="dash-greeting">
+        <h2 data-en="Good morning, Abood 👋" data-ar="صباح الخير، عبود 👋">Good morning, Abood 👋</h2>
+        <p data-en="Friday, 9 May 2026 · Gold Traveler" data-ar="الجمعة، 9 مايو 2026 · مسافر ذهبي">Friday, 9 May 2026 · Gold Traveler</p>
+      </div>
+      <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+    </div>
+    <div class="balance-card">
+      <div class="bal-label" data-en="Total Balance" data-ar="إجمالي الرصيد">Total Balance</div>
+      <div class="bal-amount">BD 1,284.50</div>
+      <div class="bal-saved" data-en="↑ BD 47.20 saved vs local banks this month" data-ar="↑ وفرت BD 47.20 مقارنة بالبنوك هذا الشهر">↑ BD 47.20 saved vs local banks this month</div>
+      <div class="bal-actions">
+        <button class="bal-btn" onclick="showScreen('converter')">💱 <span data-en="Convert" data-ar="تحويل">Convert</span></button>
+        <button class="bal-btn">⬆️ <span data-en="Top Up" data-ar="شحن">Top Up</span></button>
+        <button class="bal-btn">⬇️ <span data-en="Withdraw" data-ar="سحب">Withdraw</span></button>
+        <button class="bal-btn" onclick="showScreen('cardscreen')">💳 <span data-en="My Card" data-ar="بطاقتي">My Card</span></button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-val" id="dashPts">12,847</div><div class="stat-lbl" data-en="Roam Points" data-ar="نقاط Roam">Roam Points</div></div>
+        <div class="stat-item"><div class="stat-val">BD 47</div><div class="stat-lbl" data-en="Saved" data-ar="وفرت">Saved</div></div>
+        <div class="stat-item"><div class="stat-val">8</div><div class="stat-lbl" data-en="Trips" data-ar="رحلات">Trips</div></div>
+      </div>
+    </div>
+    <div class="wallets-grid">
+      <div class="wallet-card"><div class="wallet-flag">🇸🇦</div><div class="wallet-curr">Saudi Riyal · SAR</div><div class="wallet-amt">13,597.40</div><div class="wallet-rate">1 BHD = 10.58 SAR</div><span class="wallet-chg up">+0.12%</span></div>
+      <div class="wallet-card"><div class="wallet-flag">🇹🇷</div><div class="wallet-curr">Turkish Lira · TRY</div><div class="wallet-amt">2,847.00</div><div class="wallet-rate">1 BHD = 108.4 TRY</div><span class="wallet-chg dn">-0.34%</span></div>
+      <div class="wallet-card"><div class="wallet-flag">🇬🇧</div><div class="wallet-curr">British Pound · GBP</div><div class="wallet-amt">305.44</div><div class="wallet-rate">1 BHD = 0.238 GBP</div><span class="wallet-chg up">+0.08%</span></div>
+      <div class="wallet-card"><div class="wallet-flag">🇪🇺</div><div class="wallet-curr">Euro · EUR</div><div class="wallet-amt">358.12</div><div class="wallet-rate">1 BHD = 0.279 EUR</div><span class="wallet-chg up">+0.21%</span></div>
+    </div>
+    <div class="section-hdr"><h3 data-en="Recent Transactions" data-ar="المعاملات الأخيرة">Recent Transactions</h3><button class="see-all" data-en="See all" data-ar="عرض الكل">See all</button></div>
+    <div class="tx-list">
+      <div class="tx-item"><div class="tx-icon" style="background:rgba(0,196,168,0.1)">🌉</div><div class="tx-info"><div class="tx-merchant" data-en="King Fahd Causeway" data-ar="جسر الملك فهد">King Fahd Causeway</div><div class="tx-loc" data-en="Causeway Toll · SAR" data-ar="رسوم الجسر · SAR">Causeway Toll · SAR</div></div><div class="tx-right"><div class="tx-amt" style="color:#ef4444">-SAR 35</div><div class="tx-pts">+105 pts (3×)</div></div></div>
+      <div class="tx-item"><div class="tx-icon" style="background:rgba(232,184,48,0.1)">🎵</div><div class="tx-info"><div class="tx-merchant">MDLBEAST Soundstorm</div><div class="tx-loc" data-en="Entertainment · Riyadh" data-ar="ترفيه · الرياض">Entertainment · Riyadh</div></div><div class="tx-right"><div class="tx-amt" style="color:#ef4444">-SAR 420</div><div class="tx-pts">+2,100 pts (5×)</div></div></div>
+      <div class="tx-item"><div class="tx-icon" style="background:rgba(100,100,255,0.1)">✈️</div><div class="tx-info"><div class="tx-merchant">Gulf Air GF-104</div><div class="tx-loc" data-en="Travel · BAH → LHR" data-ar="سفر · البحرين → لندن">Travel · BAH → LHR</div></div><div class="tx-right"><div class="tx-amt" style="color:#ef4444">-GBP 180</div><div class="tx-pts">+720 pts (4×)</div></div></div>
+      <div class="tx-item"><div class="tx-icon" style="background:rgba(255,100,100,0.1)">🍽️</div><div class="tx-info"><div class="tx-merchant">Nusr-Et Steakhouse</div><div class="tx-loc" data-en="Dining · Istanbul" data-ar="مطعم · إسطنبول">Dining · Istanbul</div></div><div class="tx-right"><div class="tx-amt" style="color:#ef4444">-TRY 890</div><div class="tx-pts">+178 pts (2×)</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONVERTER (DARK) ===== -->
+<div class="screen dark-screen" id="converter">
+  <div class="conv-wrap">
+    <h2 data-en="FX Converter" data-ar="محول العملات">FX Converter</h2>
+    <p class="sub" data-en="Real interbank rates · 0% markup · Instant" data-ar="أسعار بنكية حقيقية · 0% رسوم · فوري">Real interbank rates · 0% markup · Instant</p>
+    <div class="conv-card">
+      <div class="conv-label" data-en="You Send" data-ar="ترسل">You Send</div>
+      <div class="conv-input-row">
+        <input class="conv-input" type="number" id="fromAmt" value="100" oninput="calcConv()" min="0"/>
+        <select class="curr-select" id="fromCurr" onchange="calcConv()">
+          <option value="BHD">🇧🇭 BHD</option>
+          <option value="SAR">🇸🇦 SAR</option>
+          <option value="TRY">🇹🇷 TRY</option>
+          <option value="GBP">🇬🇧 GBP</option>
+          <option value="EUR">🇪🇺 EUR</option>
+        </select>
+      </div>
+    </div>
+    <button class="swap-btn" onclick="swapCurr()">⇅</button>
+    <div class="conv-card">
+      <div class="conv-label" data-en="You Receive" data-ar="تستلم">You Receive</div>
+      <div class="conv-input-row">
+        <input class="conv-input" type="number" id="toAmt" readonly style="opacity:.7"/>
+        <select class="curr-select" id="toCurr" onchange="calcConv()">
+          <option value="SAR">🇸🇦 SAR</option>
+          <option value="BHD">🇧🇭 BHD</option>
+          <option value="TRY">🇹🇷 TRY</option>
+          <option value="GBP">🇬🇧 GBP</option>
+          <option value="EUR">🇪🇺 EUR</option>
+        </select>
+      </div>
+    </div>
+    <div class="conv-info">
+      <div class="conv-info-row"><span data-en="Exchange Rate" data-ar="سعر الصرف">Exchange Rate</span><span id="rateDisplay">1 BHD = 10.58 SAR</span></div>
+      <div class="conv-info-row"><span data-en="Roam Fee" data-ar="رسوم Roam">Roam Fee</span><span class="highlight">0.00%</span></div>
+      <div class="conv-info-row"><span data-en="Bank Fee Avoided" data-ar="رسوم البنك (تجنبتها)">Bank Fee Avoided</span><span style="color:#ef4444;text-decoration:line-through" id="bankFeeDisplay">SAR 3.17</span></div>
+      <div class="conv-info-row"><span data-en="Points You'll Earn" data-ar="نقاط ستكسب">Points You'll Earn</span><span class="highlight" id="ptsDisplay">+300 pts</span></div>
+    </div>
+    <button class="conv-btn" onclick="doConvert()" data-en="Convert Now →" data-ar="حول الآن →">Convert Now →</button>
+  </div>
+</div>
+
+<!-- ===== REWARDS (DARK) ===== -->
+<div class="screen dark-screen" id="rewards">
+  <div class="rew-wrap">
+    <div class="points-hero">
+      <div class="pts-label" data-en="Your Roam Points" data-ar="نقاط Roam الخاصة بك">Your Roam Points</div>
+      <div class="pts-big" id="totalPts">12,847</div>
+      <div class="tier-badge">🥇 <span data-en="Gold Traveler" data-ar="مسافر ذهبي">Gold Traveler</span></div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:64%"></div></div>
+      <div class="progress-lbl"><span data-en="Gold · 12,847 pts" data-ar="ذهبي · 12,847">Gold · 12,847 pts</span><span data-en="Platinum at 20,000" data-ar="بلاتيني عند 20,000">Platinum at 20,000</span></div>
+    </div>
+    <div class="section-hdr" style="margin-bottom:14px"><h3 data-en="Point Multipliers" data-ar="مضاعفات النقاط">Point Multipliers</h3></div>
+    <div class="mult-grid">
+      <div class="mult-card"><div class="mult-icon">🌉</div><div class="mult-x">3×</div><div class="mult-lbl" data-en="Causeway" data-ar="الجسر">Causeway</div></div>
+      <div class="mult-card"><div class="mult-icon">🎵</div><div class="mult-x">5×</div><div class="mult-lbl" data-en="Events" data-ar="الفعاليات">Events</div></div>
+      <div class="mult-card"><div class="mult-icon">✈️</div><div class="mult-x">4×</div><div class="mult-lbl" data-en="Travel" data-ar="السفر">Travel</div></div>
+      <div class="mult-card"><div class="mult-icon">🍽️</div><div class="mult-x">2×</div><div class="mult-lbl" data-en="Dining" data-ar="المطاعم">Dining</div></div>
+      <div class="mult-card"><div class="mult-icon">🛍️</div><div class="mult-x">1×</div><div class="mult-lbl" data-en="General" data-ar="عام">General</div></div>
+    </div>
+    <div class="section-hdr" style="margin-bottom:14px;margin-top:4px"><h3 data-en="Redeem Points" data-ar="استبدل النقاط">Redeem Points</h3></div>
+    <div class="redeem-grid">
+      <div class="redeem-card"><div class="redeem-icon">✈️</div><h4 data-en="Gulf Air Flight" data-ar="رحلة طيران الخليج">Gulf Air Flight</h4><p data-en="Flights across GCC and beyond." data-ar="رحلات طيران الخليج حول العالم.">Flights across GCC and beyond.</p><div class="redeem-pts" data-en="From 5,000 pts" data-ar="من 5,000 نقطة">From 5,000 pts</div><button class="redeem-btn" data-en="Redeem →" data-ar="استبدل →">Redeem →</button></div>
+      <div class="redeem-card"><div class="redeem-icon">🏨</div><h4 data-en="Rotana Hotel" data-ar="فندق روتانا">Rotana Hotel</h4><p data-en="Free nights across Bahrain and Saudi Arabia." data-ar="ليالٍ مجانية في البحرين والسعودية.">Free nights across Bahrain and Saudi Arabia.</p><div class="redeem-pts" data-en="From 8,000 pts" data-ar="من 8,000 نقطة">From 8,000 pts</div><button class="redeem-btn" data-en="Redeem →" data-ar="استبدل →">Redeem →</button></div>
+      <div class="redeem-card"><div class="redeem-icon">🎵</div><h4>Riyadh Season</h4><p data-en="VIP tickets to Riyadh Season and MDLBEAST." data-ar="تذاكر VIP لموسم الرياض وMDLBEAST.">VIP tickets to Riyadh Season and MDLBEAST.</p><div class="redeem-pts" data-en="From 3,500 pts" data-ar="من 3,500 نقطة">From 3,500 pts</div><button class="redeem-btn" data-en="Redeem →" data-ar="استبدل →">Redeem →</button></div>
+      <div class="redeem-card"><div class="redeem-icon">🛋️</div><h4 data-en="Pearl Lounge" data-ar="صالة Pearl">Pearl Lounge</h4><p data-en="Airport lounge at Bahrain International." data-ar="صالة مطار البحرين الدولي.">Airport lounge at Bahrain International.</p><div class="redeem-pts" data-en="From 1,200 pts" data-ar="من 1,200 نقطة">From 1,200 pts</div><button class="redeem-btn" data-en="Redeem →" data-ar="استبدل →">Redeem →</button></div>
+      <div class="redeem-card"><div class="redeem-icon">🛡️</div><h4 data-en="Travel Insurance" data-ar="تأمين السفر">Travel Insurance</h4><p data-en="Comprehensive cover for your next trip." data-ar="تأمين شامل لرحلتك القادمة.">Comprehensive cover for your next trip.</p><div class="redeem-pts" data-en="From 2,000 pts" data-ar="من 2,000 نقطة">From 2,000 pts</div><button class="redeem-btn" data-en="Redeem →" data-ar="استبدل →">Redeem →</button></div>
+      <div class="redeem-card"><div class="redeem-icon">⭐</div><h4 data-en="Roam Pro Month" data-ar="شهر Roam Pro">Roam Pro Month</h4><p data-en="Higher multipliers, lounge credits, concierge." data-ar="مضاعفات أعلى، رصيد صالات، كونسيرج.">Higher multipliers, lounge credits, concierge.</p><div class="redeem-pts" data-en="From 800 pts" data-ar="من 800 نقطة">From 800 pts</div><button class="redeem-btn" data-en="Redeem →" data-ar="استبدل →">Redeem →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CARD (DARK) ===== -->
+<div class="screen dark-screen" id="cardscreen">
+  <div class="card-wrap">
+    <h2 data-en="My Roam Card" data-ar="بطاقة Roam الخاصة بي">My Roam Card</h2>
+    <div class="card-3d-wrap">
+      <div class="card-3d" id="card3d" onmousemove="tiltCard(event)" onmouseleave="resetCard()">
+        <div class="card-top"><div class="card-logo-text">Roam</div><div class="card-chip"></div></div>
+        <div class="card-number">•••• •••• •••• 4821</div>
+        <div class="card-bottom"><div><div class="card-name">ABOOD AL-DOSARI</div><div class="card-expiry">09/29</div></div><div class="mc-wrap"><div class="mc-c mc-l"></div><div class="mc-c mc-r"></div></div></div>
+      </div>
+    </div>
+    <div class="tier-btns">
+      <button class="tier-btn active" onclick="setTier(0,this)" data-en="Explorer" data-ar="مستكشف">Explorer</button>
+      <button class="tier-btn" onclick="setTier(1,this)" data-en="Pro" data-ar="برو">Pro</button>
+      <button class="tier-btn" onclick="setTier(2,this)" data-en="Signature" data-ar="سيغنتشر">Signature</button>
+    </div>
+    <div class="spend-section">
+      <div class="section-hdr"><h3 data-en="Monthly Spending" data-ar="الإنفاق الشهري">Monthly Spending</h3></div>
+      <div class="spend-item"><div class="spend-row"><span data-en="Travel & Transport" data-ar="السفر والتنقل">Travel & Transport</span><span style="color:var(--dmuted)">BD 420 / BD 600</span></div><div class="spend-bar"><div class="spend-fill" style="width:70%"></div></div></div>
+      <div class="spend-item"><div class="spend-row"><span data-en="Dining" data-ar="المطاعم">Dining</span><span style="color:var(--dmuted)">BD 185 / BD 300</span></div><div class="spend-bar"><div class="spend-fill" style="width:62%"></div></div></div>
+      <div class="spend-item"><div class="spend-row"><span data-en="Shopping" data-ar="التسوق">Shopping</span><span style="color:var(--dmuted)">BD 310 / BD 500</span></div><div class="spend-bar"><div class="spend-fill" style="width:62%"></div></div></div>
+    </div>
+    <div class="section-hdr"><h3 data-en="Card Controls" data-ar="ضبط البطاقة">Card Controls</h3></div>
+    <div class="toggles-grid">
+      <div class="toggle-item" onclick="toggleSwitch(this)"><div><div class="toggle-label" data-en="Contactless / NFC" data-ar="NFC / اللمس">Contactless / NFC</div><div class="toggle-sub" data-en="Tap to pay" data-ar="ادفع بلمسة">Tap to pay</div></div><div class="toggle on"></div></div>
+      <div class="toggle-item" onclick="toggleSwitch(this)"><div><div class="toggle-label" data-en="Online Payments" data-ar="الدفع الإلكتروني">Online Payments</div><div class="toggle-sub" data-en="E-commerce" data-ar="التجارة الإلكترونية">E-commerce</div></div><div class="toggle on"></div></div>
+      <div class="toggle-item" onclick="toggleSwitch(this)"><div><div class="toggle-label" data-en="International Use" data-ar="الاستخدام الدولي">International Use</div><div class="toggle-sub" data-en="Abroad spending" data-ar="الإنفاق خارجاً">Abroad spending</div></div><div class="toggle on"></div></div>
+      <div class="toggle-item" onclick="toggleSwitch(this)"><div><div class="toggle-label" data-en="ATM Withdrawals" data-ar="سحب النقد">ATM Withdrawals</div><div class="toggle-sub" data-en="Cash access" data-ar="الوصول للنقد">Cash access</div></div><div class="toggle"></div></div>
+      <div class="toggle-item" onclick="toggleSwitch(this)"><div><div class="toggle-label" data-en="Spend Alerts" data-ar="تنبيهات الإنفاق">Spend Alerts</div><div class="toggle-sub" data-en="SMS notifications" data-ar="إشعارات SMS">SMS notifications</div></div><div class="toggle on"></div></div>
+      <div class="toggle-item" onclick="toggleSwitch(this)"><div><div class="toggle-label" data-en="Auto-Redeem" data-ar="استبدال تلقائي">Auto-Redeem</div><div class="toggle-sub" data-en="Points at checkout" data-ar="نقاط عند الدفع">Points at checkout</div></div><div class="toggle"></div></div>
+    </div>
+    <button class="freeze-btn" id="freezeBtn" onclick="toggleFreeze()" data-en="❄️ Freeze Card" data-ar="❄️ تجميد البطاقة">❄️ Freeze Card</button>
+  </div>
+</div>
+
+<script>
+const rates={BHD:{SAR:10.58,TRY:108.4,GBP:0.238,EUR:0.279,BHD:1},SAR:{BHD:0.0945,TRY:10.24,GBP:0.0225,EUR:0.0264,SAR:1},TRY:{BHD:0.00923,SAR:0.0977,GBP:0.0022,EUR:0.00258,TRY:1},GBP:{BHD:4.2,SAR:44.4,TRY:455,EUR:1.17,GBP:1},EUR:{BHD:3.58,SAR:37.9,TRY:388,GBP:0.855,EUR:1}};
+let totalPts=12847, lang='en', frozen=false;
+
+const darkScreens=['dashboard','converter','rewards','cardscreen'];
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('nb-'+id).classList.add('active');
+  const nav=document.getElementById('mainNav');
+  nav.className=darkScreens.includes(id)?'dark':'light';
+  window.scrollTo(0,0);
+}
+
+function toggleLang(){
+  lang=lang==='en'?'ar':'en';
+  document.body.classList.toggle('ar',lang==='ar');
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.getElementById('langBtn').textContent=lang==='en'?'عربي':'English';
+  document.querySelectorAll('[data-'+lang+']').forEach(el=>{
+    const v=el.getAttribute('data-'+lang);
+    if(v) el.innerHTML=v;
+  });
+}
+
+function calcConv(){
+  const from=document.getElementById('fromCurr').value;
+  const to=document.getElementById('toCurr').value;
+  const amt=parseFloat(document.getElementById('fromAmt').value)||0;
+  if(from===to){document.getElementById('toAmt').value=amt.toFixed(2);return;}
+  const rate=rates[from][to];
+  const result=amt*rate;
+  document.getElementById('toAmt').value=result.toFixed(2);
+  document.getElementById('rateDisplay').textContent=`1 ${from} = ${rate} ${to}`;
+  document.getElementById('bankFeeDisplay').textContent=`${to} ${(result*0.03).toFixed(2)}`;
+  const pts=Math.round(amt*(rates[from].BHD||1)*300);
+  document.getElementById('ptsDisplay').textContent=`+${pts} pts`;
+}
+
+function swapCurr(){
+  const f=document.getElementById('fromCurr'),t=document.getElementById('toCurr');
+  [f.value,t.value]=[t.value,f.value];
+  calcConv();
+}
+
+function doConvert(){
+  const from=document.getElementById('fromCurr').value;
+  const to=document.getElementById('toCurr').value;
+  const amt=parseFloat(document.getElementById('fromAmt').value)||0;
+  if(!amt||from===to)return;
+  const result=(amt*rates[from][to]).toFixed(2);
+  const pts=Math.round(amt*(rates[from].BHD||1)*300);
+  totalPts+=pts;
+  document.getElementById('totalPts').textContent=totalPts.toLocaleString();
+  document.getElementById('dashPts').textContent=totalPts.toLocaleString();
+  document.getElementById('nav-pts').textContent=totalPts.toLocaleString()+' pts';
+  document.getElementById('successTitle').textContent=lang==='ar'?'تم التحويل! ✅':'Conversion Complete! ✅';
+  document.getElementById('successDesc').textContent=`${amt} ${from} → ${result} ${to}`;
+  document.getElementById('successPts').textContent=`+${pts} Roam Points 🏆`;
+  document.getElementById('successSub').textContent=lang==='ar'?'أضيفت إلى رصيدك':'Added to your Gold Traveler balance';
+  document.getElementById('successClose').textContent=lang==='ar'?'تم':'Done';
+  document.getElementById('successOverlay').classList.add('show');
+}
+
+function closeSuccess(){document.getElementById('successOverlay').classList.remove('show')}
+
+function tiltCard(e){
+  const c=document.getElementById('card3d');
+  const r=c.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width-.5;
+  const y=(e.clientY-r.top)/r.height-.5;
+  c.style.transform=`rotateY(${x*18}deg) rotateX(${-y*14}deg)`;
+}
+function resetCard(){document.getElementById('card3d').style.transform=''}
+
+const tierBg=['linear-gradient(135deg,#0d2040,#1a3a5c,#0d2040)','linear-gradient(135deg,#1a0d40,#3a1a5c,#1a0d40)','linear-gradient(135deg,#2a1800,#5c3800,#2a1800)'];
+function setTier(i,btn){
+  document.querySelectorAll('.tier-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('card3d').style.background=tierBg[i];
+}
+
+function toggleSwitch(el){el.querySelector('.toggle').classList.toggle('on')}
+
+function toggleFreeze(){
+  frozen=!frozen;
+  const btn=document.getElementById('freezeBtn');
+  btn.textContent=frozen?(lang==='ar'?'🟢 البطاقة نشطة — اضغط لإلغاء التجميد':'🟢 Card Active — Tap to Unfreeze'):(lang==='ar'?'❄️ تجميد البطاقة':'❄️ Freeze Card');
+  btn.style.background=frozen?'rgba(0,196,168,0.07)':'rgba(239,68,68,0.07)';
+  btn.style.borderColor=frozen?'rgba(0,196,168,0.18)':'rgba(239,68,68,0.18)';
+  btn.style.color=frozen?'var(--teal)':'#ef4444';
+}
+
+// Phone tilt on landing
+document.addEventListener('mousemove',e=>{
+  const p=document.getElementById('phoneMock');
+  if(p&&document.getElementById('landing').classList.contains('active')){
+    const x=(e.clientX/window.innerWidth-.5)*14;
+    const y=(e.clientY/window.innerHeight-.5)*10;
+    p.style.transform=`rotateY(${x}deg) rotateX(${-y}deg)`;
+  }
+});
+
+calcConv();
+</script>
+</body>
+</html>
